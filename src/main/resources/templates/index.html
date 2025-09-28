@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Unboggling Complexity UI</title>
+</head>
+<body>
+    <h1>Welcome to Unboggling Complexity!</h1>
+    <p id="backend-message">Loading message from backend...</p>
+    <script>
+        fetch('/api/hello')
+            .then(response => response.text())
+            .then(text => {
+                document.getElementById('backend-message').textContent = text;
+            });
+    </script>
+</body>
+</html>
+package com.unboggling;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class UnbogglingComplexityApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(UnbogglingComplexityApplication.class, args);
+    }
+}
+
