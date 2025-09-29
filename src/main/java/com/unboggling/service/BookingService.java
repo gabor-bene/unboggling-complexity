@@ -47,7 +47,6 @@ public class BookingService {
     Room room = roomRepository.findById(roomId)
         .orElseThrow(() -> new BookingException("Room not found: " + roomId));
 
-    // Shared validation: minimum unit 30 minutes
     TimeSlotValidator.validate(start, end, 30);
 
     // check overlapping bookings for the same room
@@ -59,7 +58,6 @@ public class BookingService {
     Booking booking = new Booking(null, userId, roomId, start, end);
     Booking saved = bookingRepository.save(booking);
 
-    // INTENTIONAL: mix billing and cleaning domains
     try {
       if (catering) {
         // Delegate cleaning scheduling to CleaningService (which will also create a shadow booking and may bill the cleaning)
@@ -79,11 +77,9 @@ public class BookingService {
       saved.setCurrency("USD");
 
       // bill booking amount only (cleaning billed separately by CleaningService)
-      saved = bookingRepository.save(saved);
       saved.billNow(); // price must be set before billing
       saved = bookingRepository.save(saved);
     } catch (Exception e) {
-      // For the mudball we bubble up a domain exception to demonstrate coupling issues; in real code this should be handled differently
       throw new BookingException("Billing/cleaning scheduling failed: " + e.getMessage());
     }
 

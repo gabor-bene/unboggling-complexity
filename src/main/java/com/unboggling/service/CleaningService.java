@@ -31,7 +31,6 @@ public class CleaningService {
   @Transactional
   public CleaningSession scheduleCleaning(Long roomId, LocalDateTime start, LocalDateTime end,
       String cleaner) {
-    // Shared validation: minimum unit 15 minutes
     TimeSlotValidator.validate(start, end, 15);
 
     // prevent scheduling cleaning that overlaps existing cleaning
@@ -59,7 +58,7 @@ public class CleaningService {
     saved.setCurrency("USD");
     cleaningSessionRepository.save(saved);
 
-    // INTENTIONAL: Mix domains — create a shadow booking entry to mark the room as blocked in the bookings table.
+    // create a shadow booking entry to mark the room as blocked in the bookings table.
     Booking shadow = new Booking();
     shadow.setId(null);
     shadow.setUserId(0L); // sentinel user (not a real user)
@@ -68,8 +67,6 @@ public class CleaningService {
     shadow.setEnd(end);
     shadow.setCleaningIncluded(false); // avoid recursive cleaning billing in Booking.billNow
     shadow.setCleaningSessionId(saved.getId());
-    shadow.setCleaningStart(start);
-    shadow.setCleaningEnd(end);
 
     // attach cleaning billing info to the shadow booking as the amount to bill
     shadow.setPrice(cleaningFee);
@@ -77,9 +74,7 @@ public class CleaningService {
 
     Booking savedShadow = bookingRepository.save(shadow);
 
-    // INTENTIONAL: Bill cleaning by re-using booking billing flow (booking.billNow), increasing coupling/frailty
     try {
-      // booking.billNow() expects price already set on the entity; call no-arg billNow()
       savedShadow.billNow();
       savedShadow = bookingRepository.save(savedShadow);
 
@@ -93,7 +88,6 @@ public class CleaningService {
       savedShadow.setCleaningBillingStatus(savedShadow.getBillingStatus());
       bookingRepository.save(savedShadow);
     } catch (Exception e) {
-      // Billing failed via booking path — bubble up to demonstrate brittleness
       throw new BookingException(
           "Cleaning billing failed via booking billing path: " + e.getMessage());
     }

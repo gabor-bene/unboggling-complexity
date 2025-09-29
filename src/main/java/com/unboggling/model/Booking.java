@@ -172,7 +172,6 @@ public class Booking {
     this.cleaningBillingStatus = cleaningBillingStatus;
   }
 
-  // Intentionally mixed-in billing logic: compute a simple price and call a BillingClient
   public void computePrice(BigDecimal roomPricePer30Min) {
     if (start == null || end == null) {
       return;
@@ -186,7 +185,6 @@ public class Booking {
     this.currency = "USD";
   }
 
-  // Synchronously create an invoice via a mudball BillingClient (mixing concerns)
   public void billNow() {
     if (this.price == null) {
       throw new IllegalStateException("Price must be set before billing");
