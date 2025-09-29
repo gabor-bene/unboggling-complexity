@@ -4,28 +4,50 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDateTime;
 
 public class CleaningRequest {
-    private Long roomId;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime start;
+  private Long roomId;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime end;
+  @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+  private LocalDateTime start;
 
-    private String cleaner;
+  @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+  private LocalDateTime end;
 
-    public CleaningRequest() {}
+  private String cleaner;
 
-    public Long getRoomId() { return roomId; }
-    public void setRoomId(Long roomId) { this.roomId = roomId; }
+  public CleaningRequest() {
+  }
 
-    public LocalDateTime getStart() { return start; }
-    public void setStart(LocalDateTime start) { this.start = start; }
+  public Long getRoomId() {
+    return roomId;
+  }
 
-    public LocalDateTime getEnd() { return end; }
-    public void setEnd(LocalDateTime end) { this.end = end; }
+  public void setRoomId(Long roomId) {
+    this.roomId = roomId;
+  }
 
-    public String getCleaner() { return cleaner; }
-    public void setCleaner(String cleaner) { this.cleaner = cleaner; }
+  public LocalDateTime getStart() {
+    return start;
+  }
+
+  public void setStart(LocalDateTime start) {
+    this.start = start;
+  }
+
+  public LocalDateTime getEnd() {
+    return end;
+  }
+
+  public void setEnd(LocalDateTime end) {
+    this.end = end;
+  }
+
+  public String getCleaner() {
+    return cleaner;
+  }
+
+  public void setCleaner(String cleaner) {
+    this.cleaner = cleaner;
+  }
 }
 

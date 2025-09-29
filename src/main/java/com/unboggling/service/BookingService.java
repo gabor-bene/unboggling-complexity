@@ -1,24 +1,22 @@
 package com.unboggling.service;
 
-import com.unboggling.model.Booking;
-import com.unboggling.repositories.BookingRepository;
-import com.unboggling.repositories.UserRepository;
-import com.unboggling.repositories.RoomRepository;
-import com.unboggling.repositories.CleaningSessionRepository;
-import com.unboggling.model.Room;
-import com.unboggling.model.CleaningSession;
 import com.unboggling.dto.UserBookingDto;
-import com.unboggling.util.TimeSlotValidator;
+import com.unboggling.model.Booking;
+import com.unboggling.model.CleaningSession;
+import com.unboggling.model.Room;
+import com.unboggling.repositories.BookingRepository;
+import com.unboggling.repositories.CleaningSessionRepository;
+import com.unboggling.repositories.RoomRepository;
+import com.unboggling.repositories.UserRepository;
 import com.unboggling.util.CleaningFeeCalculator;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.time.Duration;
+import com.unboggling.util.TimeSlotValidator;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookingService {
@@ -70,8 +68,6 @@ public class BookingService {
 
         // attach cleaning info to the booking (mix domains)
         saved.setCleaningSessionId(cs.getId());
-        saved.setCleaningStart(cs.getStart());
-        saved.setCleaningEnd(cs.getEnd());
         saved.setCleaningIncluded(true);
       }
 
