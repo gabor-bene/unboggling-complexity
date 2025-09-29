@@ -1,4 +1,4 @@
-package com.unboggling.mudball;
+package com.unboggling.external;
 
 import java.math.BigDecimal;
 import java.util.Random;

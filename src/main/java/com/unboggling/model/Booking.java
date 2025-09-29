@@ -1,6 +1,6 @@
 package com.unboggling.model;
 
-import com.unboggling.mudball.BillingClient;
+import com.unboggling.external.BillingClient;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

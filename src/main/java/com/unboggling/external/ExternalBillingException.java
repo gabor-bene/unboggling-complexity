@@ -1,4 +1,4 @@
-package com.unboggling.mudball;
+package com.unboggling.external;
 
 /**
  * Represents hard failures from the external billing provider (network/timeouts/etc.)

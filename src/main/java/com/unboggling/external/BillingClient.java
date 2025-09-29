@@ -1,4 +1,4 @@
-package com.unboggling.mudball;
+package com.unboggling.external;
 
 import com.unboggling.model.Booking;
 
