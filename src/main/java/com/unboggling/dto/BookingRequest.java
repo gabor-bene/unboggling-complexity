@@ -13,6 +13,9 @@ public class BookingRequest {
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime end;
 
+    // New flag: whether catering is requested for the booking
+    private boolean catering = false;
+
     public BookingRequest() {}
 
     public Long getUserId() { return userId; }
@@ -26,5 +29,7 @@ public class BookingRequest {
 
     public LocalDateTime getEnd() { return end; }
     public void setEnd(LocalDateTime end) { this.end = end; }
-}
 
+    public boolean isCatering() { return catering; }
+    public void setCatering(boolean catering) { this.catering = catering; }
+}

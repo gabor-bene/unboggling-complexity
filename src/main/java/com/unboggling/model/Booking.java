@@ -37,6 +37,31 @@ public class Booking {
     @Column(name = "billing_status")
     private String billingStatus;
 
+    // INTENTIONAL: mixing cleaning domain into booking entity
+    @Column(name = "cleaning_session_id")
+    private Long cleaningSessionId;
+
+    @Column(name = "cleaning_start")
+    private LocalDateTime cleaningStart;
+
+    @Column(name = "cleaning_end")
+    private LocalDateTime cleaningEnd;
+
+    @Column(name = "cleaning_included")
+    private Boolean cleaningIncluded;
+
+    // cleaning billing fields (mixed)
+    @Column(name = "cleaning_invoice_id")
+    private String cleaningInvoiceId;
+
+    @Column(name = "cleaning_billing_status")
+    private String cleaningBillingStatus;
+
+    // ORM-level coupling: reference to the CleaningSession entity (many bookings might reference a cleaning session in this muddy model)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cleaning_session_id", insertable = false, updatable = false)
+    private CleaningSession cleaningSession;
+
     public Booking() {}
 
     public Booking(Long id, Long userId, Long roomId, LocalDateTime start, LocalDateTime end) {
@@ -75,6 +100,28 @@ public class Booking {
     public String getBillingStatus() { return billingStatus; }
     public void setBillingStatus(String billingStatus) { this.billingStatus = billingStatus; }
 
+    // Cleaning-related getters/setters (mixed domain)
+    public Long getCleaningSessionId() { return cleaningSessionId; }
+    public void setCleaningSessionId(Long cleaningSessionId) { this.cleaningSessionId = cleaningSessionId; }
+
+    public LocalDateTime getCleaningStart() { return cleaningStart; }
+    public void setCleaningStart(LocalDateTime cleaningStart) { this.cleaningStart = cleaningStart; }
+
+    public LocalDateTime getCleaningEnd() { return cleaningEnd; }
+    public void setCleaningEnd(LocalDateTime cleaningEnd) { this.cleaningEnd = cleaningEnd; }
+
+    public Boolean getCleaningIncluded() { return cleaningIncluded; }
+    public void setCleaningIncluded(Boolean cleaningIncluded) { this.cleaningIncluded = cleaningIncluded; }
+
+    public String getCleaningInvoiceId() { return cleaningInvoiceId; }
+    public void setCleaningInvoiceId(String cleaningInvoiceId) { this.cleaningInvoiceId = cleaningInvoiceId; }
+
+    public String getCleaningBillingStatus() { return cleaningBillingStatus; }
+    public void setCleaningBillingStatus(String cleaningBillingStatus) { this.cleaningBillingStatus = cleaningBillingStatus; }
+
+    public CleaningSession getCleaningSession() { return cleaningSession; }
+    public void setCleaningSession(CleaningSession cleaningSession) { this.cleaningSession = cleaningSession; }
+
     // Intentionally mixed-in billing logic: compute a simple price and call a BillingClient
     public void computePrice(BigDecimal roomPricePer30Min) {
         if (start == null || end == null) return;
@@ -88,10 +135,9 @@ public class Booking {
     }
 
     // Synchronously create an invoice via a mudball BillingClient (mixing concerns)
-    public void billNow(BigDecimal roomPricePer30Min) {
-        // compute price if not set
+    public void billNow() {
         if (this.price == null) {
-            computePrice(roomPricePer30Min);
+            throw new IllegalStateException("Price must be set before billing");
         }
         BillingClient client = new BillingClient(); // intentional 'new' to couple billing
         String inv = client.createInvoice(this);

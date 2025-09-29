@@ -2,11 +2,6 @@ package com.unboggling.mudball;
 
 import com.unboggling.model.Booking;
 
-/**
- * BillingClient now looks like a thin wrapper around a third-party billing API.
- * The actual "third-party" is implemented by ThirdPartyBillingApi (internal simulation)
- * and intentionally exhibits flaky behavior to make booking brittle for educational purposes.
- */
 public class BillingClient {
     private final ThirdPartyBillingApi api;
 

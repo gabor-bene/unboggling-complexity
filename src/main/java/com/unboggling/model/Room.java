@@ -17,12 +17,17 @@ public class Room {
     @Column(name = "price_per_30min", nullable = false)
     private BigDecimal pricePer30Min;
 
+    // Size of the room in square meters (used for cleaning fee calculation)
+    @Column(name = "size_sqm")
+    private Integer size;
+
     public Room() {}
 
-    public Room(Long id, String name, BigDecimal pricePer30Min) {
+    public Room(Long id, String name, BigDecimal pricePer30Min, Integer size) {
         this.id = id;
         this.name = name;
         this.pricePer30Min = pricePer30Min;
+        this.size = size;
     }
 
     public Long getId() { return id; }
@@ -33,4 +38,7 @@ public class Room {
 
     public BigDecimal getPricePer30Min() { return pricePer30Min; }
     public void setPricePer30Min(BigDecimal pricePer30Min) { this.pricePer30Min = pricePer30Min; }
+
+    public Integer getSize() { return size; }
+    public void setSize(Integer size) { this.size = size; }
 }

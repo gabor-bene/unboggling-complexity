@@ -28,7 +28,7 @@ public class BookingController {
 
     @PostMapping
     public Booking createBooking(@RequestBody BookingRequest request) {
-        return bookingService.createBooking(request.getUserId(), request.getRoomId(), request.getStart(), request.getEnd());
+        return bookingService.createBooking(request.getUserId(), request.getRoomId(), request.getStart(), request.getEnd(), request.isCatering());
     }
 
     @ExceptionHandler(BookingException.class)
