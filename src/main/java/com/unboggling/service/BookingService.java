@@ -61,7 +61,18 @@ public class BookingService {
         }
 
         Booking booking = new Booking(null, userId, roomId, start, end);
-        return bookingRepository.save(booking);
+        Booking saved = bookingRepository.save(booking);
+
+        // INTENTIONAL: mix billing into the booking lifecycle by invoking entity-level billing
+        try {
+            saved.billNow(room.getPricePer30Min()); // booking.billNow() uses mudball BillingClient and sets invoiceId/billingStatus
+            saved = bookingRepository.save(saved);
+        } catch (Exception e) {
+            // For the mudball we bubble up a domain exception to demonstrate coupling issues; in real code this should be handled differently
+            throw new BookingException("Billing failed: " + e.getMessage());
+        }
+
+        return saved;
     }
 
     public List<Booking> listBookings() {

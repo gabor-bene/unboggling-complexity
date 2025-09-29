@@ -2,6 +2,8 @@ package com.unboggling.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import com.unboggling.mudball.BillingClient;
 
 @Entity
 @Table(name = "bookings")
@@ -21,6 +23,19 @@ public class Booking {
 
     @Column(name = "end_time", nullable = false)
     private LocalDateTime end;
+
+    // Billing-related fields (intentional domain mixing)
+    @Column(name = "price")
+    private BigDecimal price;
+
+    @Column(name = "currency")
+    private String currency;
+
+    @Column(name = "invoice_id")
+    private String invoiceId;
+
+    @Column(name = "billing_status")
+    private String billingStatus;
 
     public Booking() {}
 
@@ -46,4 +61,41 @@ public class Booking {
 
     public LocalDateTime getEnd() { return end; }
     public void setEnd(LocalDateTime end) { this.end = end; }
+
+    // Billing getters/setters
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
+
+    public String getCurrency() { return currency; }
+    public void setCurrency(String currency) { this.currency = currency; }
+
+    public String getInvoiceId() { return invoiceId; }
+    public void setInvoiceId(String invoiceId) { this.invoiceId = invoiceId; }
+
+    public String getBillingStatus() { return billingStatus; }
+    public void setBillingStatus(String billingStatus) { this.billingStatus = billingStatus; }
+
+    // Intentionally mixed-in billing logic: compute a simple price and call a BillingClient
+    public void computePrice(BigDecimal roomPricePer30Min) {
+        if (start == null || end == null) return;
+        if (roomPricePer30Min == null) {
+            throw new IllegalArgumentException("Room price is required for billing.");
+        }
+        long minutes = java.time.Duration.between(start, end).toMinutes();
+        long unitsCount = minutes / 30; // integer units; booking service enforces minutes % 30 == 0
+        this.price = roomPricePer30Min.multiply(BigDecimal.valueOf(unitsCount));
+        this.currency = "USD";
+    }
+
+    // Synchronously create an invoice via a mudball BillingClient (mixing concerns)
+    public void billNow(BigDecimal roomPricePer30Min) {
+        // compute price if not set
+        if (this.price == null) {
+            computePrice(roomPricePer30Min);
+        }
+        BillingClient client = new BillingClient(); // intentional 'new' to couple billing
+        String inv = client.createInvoice(this);
+        this.invoiceId = inv;
+        this.billingStatus = "PENDING"; // for demo purposes assume immediate success
+    }
 }

@@ -4,6 +4,7 @@ import com.unboggling.model.User;
 import com.unboggling.model.Room;
 import com.unboggling.repositories.UserRepository;
 import com.unboggling.repositories.RoomRepository;
+import java.math.BigDecimal;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
@@ -23,8 +24,8 @@ public class UnbogglingComplexityApplication {
                 userRepository.save(new User(null, "Bob"));
             }
             if (roomRepository.count() == 0) {
-                roomRepository.save(new Room(null, "Room A"));
-                roomRepository.save(new Room(null, "Room B"));
+                roomRepository.save(new Room(null, "Room A", BigDecimal.TEN));
+                roomRepository.save(new Room(null, "Room B", BigDecimal.TEN));
             }
         };
     }
