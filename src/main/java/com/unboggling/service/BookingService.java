@@ -18,6 +18,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.unboggling.service.BillingService; // explicit import
+
 @Service
 public class BookingService {
 
@@ -26,15 +28,17 @@ public class BookingService {
   private final RoomRepository roomRepository;
   private final CleaningService cleaningService;
   private final CleaningSessionRepository cleaningSessionRepository;
+  private final BillingService billingService; // new
 
   public BookingService(BookingRepository bookingRepository, UserRepository userRepository,
       RoomRepository roomRepository, CleaningService cleaningService,
-      CleaningSessionRepository cleaningSessionRepository) {
+      CleaningSessionRepository cleaningSessionRepository, BillingService billingService) {
     this.bookingRepository = bookingRepository;
     this.userRepository = userRepository;
     this.roomRepository = roomRepository;
     this.cleaningService = cleaningService;
     this.cleaningSessionRepository = cleaningSessionRepository;
+    this.billingService = billingService;
   }
 
   @Transactional
@@ -58,32 +62,38 @@ public class BookingService {
     Booking booking = new Booking(null, userId, roomId, start, end);
     Booking saved = bookingRepository.save(booking);
 
-    try {
-      if (catering) {
-        // Delegate cleaning scheduling to CleaningService (which will also create a shadow booking and may bill the cleaning)
-        CleaningSession cs = cleaningService.scheduleCleaning(roomId, end, end.plusMinutes(15),
-            "AUTO-CLEANER");
+    // schedule cleaning if requested (cleaningService will handle its own billing using BillingService)
+    if (catering) {
+      CleaningSession cs = cleaningService.scheduleCleaning(roomId, end, end.plusMinutes(15),
+          "AUTO-CLEANER");
 
-        // attach cleaning info to the booking (mix domains)
-        saved.setCleaningSessionId(cs.getId());
-        saved.setCleaningIncluded(true);
-      }
-
-      // compute booking price (booking entity helper) - booking covers only room usage
-      saved.computePrice(room.getPricePer30Min());
-      BigDecimal bookingPrice = saved.getPrice() != null ? saved.getPrice() : BigDecimal.ZERO;
-
-      saved.setPrice(bookingPrice);
-      saved.setCurrency("USD");
-
-      // bill booking amount only (cleaning billed separately by CleaningService)
-      saved.billNow(); // price must be set before billing
+      // attach cleaning info to the booking (mix domains)
+      saved.setCleaningSessionId(cs.getId());
+      saved.setCleaningIncluded(true);
       saved = bookingRepository.save(saved);
-    } catch (Exception e) {
-      throw new BookingException("Billing/cleaning scheduling failed: " + e.getMessage());
     }
 
-    return saved;
+    // compute booking price (booking entity helper) - booking covers only room usage
+    saved.computePrice(room.getPricePer30Min());
+    BigDecimal bookingPrice = saved.getPrice() != null ? saved.getPrice() : BigDecimal.ZERO;
+
+    saved.setPrice(bookingPrice);
+    saved.setCurrency("USD");
+    saved = bookingRepository.save(saved);
+
+    // Attempt billing in a separate transaction so booking stays persisted even on billing failure
+    try {
+      boolean billed = billingService.billBooking(saved.getId());
+      if (!billed) {
+        // billing failed quickly; we still keep the booking but mark billing status accordingly (billingService does it)
+        System.out.println("[BookingService] Billing attempt failed for booking " + saved.getId());
+      }
+    } catch (Exception e) {
+      // Shouldn't happen because BillingService handles exceptions, but guard anyway
+      System.out.println("[BookingService] Unexpected billing error: " + e.getMessage());
+    }
+
+    return bookingRepository.findById(saved.getId()).orElse(saved);
   }
 
   public List<Booking> listBookings() {

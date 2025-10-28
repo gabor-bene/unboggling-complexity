@@ -1,6 +1,5 @@
 package com.unboggling.model;
 
-import com.unboggling.external.BillingClient;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -185,13 +184,12 @@ public class Booking {
     this.currency = "USD";
   }
 
+  /**
+   * Deprecated: entity-level billing is removed. Use BillingService to perform billing in a
+   * separate transactional boundary. Leaving this method to prevent accidental use; it will always
+   * throw.
+   */
   public void billNow() {
-    if (this.price == null) {
-      throw new IllegalStateException("Price must be set before billing");
-    }
-    BillingClient client = new BillingClient(); // intentional 'new' to couple billing
-    String inv = client.createInvoice(this);
-    this.invoiceId = inv;
-    this.billingStatus = "PENDING"; // for demo purposes assume immediate success
+    throw new UnsupportedOperationException("Use BillingService.billBooking(...) instead of Booking.billNow()");
   }
 }

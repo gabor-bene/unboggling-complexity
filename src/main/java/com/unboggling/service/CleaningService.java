@@ -20,12 +20,14 @@ public class CleaningService {
   private final CleaningSessionRepository cleaningSessionRepository;
   private final BookingRepository bookingRepository;
   private final RoomRepository roomRepository;
+  private final BillingService billingService; // new
 
   public CleaningService(CleaningSessionRepository cleaningSessionRepository,
-      BookingRepository bookingRepository, RoomRepository roomRepository) {
+      BookingRepository bookingRepository, RoomRepository roomRepository, BillingService billingService) {
     this.cleaningSessionRepository = cleaningSessionRepository;
     this.bookingRepository = bookingRepository;
     this.roomRepository = roomRepository;
+    this.billingService = billingService;
   }
 
   @Transactional
@@ -74,22 +76,31 @@ public class CleaningService {
 
     Booking savedShadow = bookingRepository.save(shadow);
 
+    // Use BillingService to bill the shadow booking in a separate transaction and persist status
+    boolean billed = false;
     try {
-      savedShadow.billNow();
-      savedShadow = bookingRepository.save(savedShadow);
-
-      // copy invoice info back to cleaning session
-      saved.setInvoiceId(savedShadow.getInvoiceId());
-      saved.setBillingStatus(savedShadow.getBillingStatus());
-      cleaningSessionRepository.save(saved);
-
-      // also copy invoice info to the shadow booking cleaning fields for visibility
-      savedShadow.setCleaningInvoiceId(savedShadow.getInvoiceId());
-      savedShadow.setCleaningBillingStatus(savedShadow.getBillingStatus());
-      bookingRepository.save(savedShadow);
+      billed = billingService.billBooking(savedShadow.getId());
     } catch (Exception e) {
-      throw new BookingException(
-          "Cleaning billing failed via booking billing path: " + e.getMessage());
+      // billing service handles exceptions internally, but guard just in case
+      billed = false;
+    }
+
+    // reload shadow booking to get invoice/status written by BillingService
+    Booking refreshedShadow = bookingRepository.findById(savedShadow.getId()).orElse(savedShadow);
+
+    // copy invoice info back to cleaning session
+    saved.setInvoiceId(refreshedShadow.getInvoiceId());
+    saved.setBillingStatus(refreshedShadow.getBillingStatus());
+    cleaningSessionRepository.save(saved);
+
+    // also copy invoice info to the shadow booking cleaning fields for visibility
+    refreshedShadow.setCleaningInvoiceId(refreshedShadow.getInvoiceId());
+    refreshedShadow.setCleaningBillingStatus(refreshedShadow.getBillingStatus());
+    bookingRepository.save(refreshedShadow);
+
+    if (!billed) {
+      // Don't fail the whole scheduling due to billing problems. Persisted statuses indicate failure.
+      System.out.println("[CleaningService] Cleaning billing failed or pending for session " + saved.getId());
     }
 
     return saved;
