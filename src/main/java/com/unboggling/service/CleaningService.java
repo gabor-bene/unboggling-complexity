@@ -75,7 +75,6 @@ public class CleaningService {
     Booking savedShadow = bookingRepository.save(shadow);
 
     try {
-      savedShadow.billNow();
       savedShadow = bookingRepository.save(savedShadow);
 
       // copy invoice info back to cleaning session

@@ -1,7 +1,9 @@
 package com.unboggling.external;
 
 import com.unboggling.model.Booking;
+import org.springframework.stereotype.Component;
 
+@Component
 public class BillingClient {
 
   private final ThirdPartyBillingApi api;

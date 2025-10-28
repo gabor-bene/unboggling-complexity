@@ -77,7 +77,6 @@ public class BookingService {
       saved.setCurrency("USD");
 
       // bill booking amount only (cleaning billed separately by CleaningService)
-      saved.billNow(); // price must be set before billing
       saved = bookingRepository.save(saved);
     } catch (Exception e) {
       throw new BookingException("Billing/cleaning scheduling failed: " + e.getMessage());

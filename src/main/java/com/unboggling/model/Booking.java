@@ -185,13 +185,5 @@ public class Booking {
     this.currency = "USD";
   }
 
-  public void billNow() {
-    if (this.price == null) {
-      throw new IllegalStateException("Price must be set before billing");
-    }
-    BillingClient client = new BillingClient(); // intentional 'new' to couple billing
-    String inv = client.createInvoice(this);
-    this.invoiceId = inv;
-    this.billingStatus = "PENDING"; // for demo purposes assume immediate success
-  }
+
 }
